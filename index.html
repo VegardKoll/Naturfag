@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="nb">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Hvordan ligger du an? – Naturfag</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#F2F5F8; --surface:#FFFFFF; --ink:#16233A; --muted:#56667C; --line:#D3DCE6;
+  --grid:rgba(22,35,58,.05); --done:#0F7F6D; --done-soft:#D7EEE9; --todo:#E3E9F0; --focus:#2F5BD3;
+  --l1:#2F5BD3; --l2:#9B5A00; --l3:#7A3FB8;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme:dark){ :root:not([data-theme="light"]){
+  --paper:#101824; --surface:#18222F; --ink:#E7EDF4; --muted:#9AA9BB; --line:#2B394A;
+  --grid:rgba(231,237,244,.04); --done:#3CC3AC; --done-soft:#173A36; --todo:#243244; --focus:#7EA2FF;
+  --l1:#8CA8FF; --l2:#E2A653; --l3:#C9A4FF; }}
+:root[data-theme="dark"]{
+  --paper:#101824; --surface:#18222F; --ink:#E7EDF4; --muted:#9AA9BB; --line:#2B394A;
+  --grid:rgba(231,237,244,.04); --done:#3CC3AC; --done-soft:#173A36; --todo:#243244; --focus:#7EA2FF;
+  --l1:#8CA8FF; --l2:#E2A653; --l3:#C9A4FF; }
+*,*::before,*::after{box-sizing:inherit}
+html{height:100%;scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;min-height:100%;color:var(--ink);background:var(--paper);
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);
+  background-size:24px 24px;
+  font:400 1.0625rem/1.55 "Atkinson Hyperlegible",system-ui,-apple-system,"Segoe UI",sans-serif}
+h1,h2,h3{font-family:"Bricolage Grotesque","Atkinson Hyperlegible",system-ui,sans-serif;line-height:1.15;margin:0}
+.wrap{max-width:860px;margin:0 auto;padding:2rem 1.25rem 4rem}
+header{display:flex;flex-wrap:wrap;gap:1rem 2rem;align-items:flex-end;justify-content:space-between;margin-bottom:1.75rem}
+.course{color:var(--muted);font-size:.95rem;margin:0 0 .35rem}
+h1{font-size:clamp(2rem,6vw,3rem);font-weight:800;letter-spacing:-.02em}
+.name label{display:block;font-size:.85rem;color:var(--muted);margin-bottom:.25rem}
+.name input{font:inherit;padding:.5rem .7rem;border:1.5px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);width:14rem;max-width:100%}
+
+.map{background:var(--surface);border:1.5px solid var(--line);border-radius:14px;padding:1.25rem 1.25rem 1rem}
+.score{display:flex;flex-wrap:wrap;align-items:baseline;gap:.25rem 1rem;margin-bottom:1rem}
+.score .big{font-family:"Bricolage Grotesque",system-ui,sans-serif;font-weight:800;font-size:clamp(2.6rem,9vw,4rem);line-height:1;color:var(--done);font-variant-numeric:tabular-nums}
+.score p{margin:0;max-width:34rem}
+.bar{display:flex;gap:3px;height:76px;border-radius:8px;overflow:hidden}
+.seg{position:relative;flex-grow:var(--w);flex-basis:0;min-width:0;background:var(--todo);border:0;padding:0;cursor:pointer;color:inherit;font:inherit}
+.seg .fill{position:absolute;left:0;right:0;bottom:0;height:calc(var(--p)*100%);background:var(--done);transition:height .45s ease}
+.seg span{position:absolute;left:6px;top:6px;right:4px;font-size:.72rem;font-weight:700;line-height:1.15;text-align:left;overflow:hidden;color:var(--ink);hyphens:auto;-webkit-hyphens:auto;overflow-wrap:anywhere;bottom:4px}
+.seg.full span{color:#fff}
+:root[data-theme="dark"] .seg.full span{color:#0c1a17}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .seg.full span{color:#0c1a17}}
+.seg:focus-visible{outline:3px solid var(--focus);outline-offset:-3px}
+.seg.narrow span{display:none}
+.mapnote{font-size:.88rem;color:var(--muted);margin:.75rem 0 0}
+
+.tools{display:flex;flex-wrap:wrap;gap:.6rem 1rem;align-items:center;margin:1.5rem 0 .5rem}
+.toggle{display:flex;align-items:center;gap:.5rem;cursor:pointer}
+.toggle input{width:1.15rem;height:1.15rem;accent-color:var(--done)}
+.tools .spacer{flex:1}
+button.btn{font:inherit;font-size:.95rem;padding:.45rem .9rem;border-radius:8px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer}
+button.btn:hover{border-color:var(--muted)}
+button:focus-visible,input:focus-visible,summary:focus-visible,textarea:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.intro{margin:.25rem 0 0;color:var(--muted);font-size:.95rem}
+
+.theme{background:var(--surface);border:1.5px solid var(--line);border-radius:14px;margin-top:1rem;overflow:hidden}
+.theme.complete{border-color:var(--done)}
+.thead{padding:1.1rem 1.25rem .9rem;border-bottom:1.5px solid var(--line)}
+.trow{display:flex;gap:1rem;align-items:flex-start;justify-content:space-between}
+h2{font-size:1.4rem;font-weight:700}
+.count{font-family:"Bricolage Grotesque",system-ui,sans-serif;font-weight:700;font-size:1.05rem;white-space:nowrap;font-variant-numeric:tabular-nums}
+.meta{display:flex;flex-wrap:wrap;gap:.4rem .5rem;margin-top:.55rem;font-size:.85rem}
+.tag{border:1.5px solid var(--line);border-radius:999px;padding:.05rem .55rem;color:var(--muted)}
+.tag.l1{border-color:var(--l1);color:var(--l1)} .tag.l2{border-color:var(--l2);color:var(--l2)} .tag.l3{border-color:var(--l3);color:var(--l3)}
+.book{font-size:.9rem;color:var(--muted);margin:.5rem 0 0}
+.minibar{height:6px;border-radius:3px;background:var(--todo);margin-top:.8rem;overflow:hidden}
+.minibar i{display:block;height:100%;background:var(--done);width:0;transition:width .45s ease}
+ul.goals{list-style:none;margin:0;padding:.35rem 0}
+.goal{display:grid;grid-template-columns:1fr auto;align-items:start}
+.goal label{display:flex;gap:.8rem;align-items:flex-start;padding:.55rem .5rem .55rem 1.25rem;cursor:pointer}
+.goal label:hover{background:var(--paper)}
+.goal > label input{appearance:none;flex:none;width:1.45rem;height:1.45rem;margin:.05rem 0 0;border:2px solid var(--muted);border-radius:6px;background:var(--surface);display:grid;place-content:center;cursor:pointer}
+.goal > label input::after{content:"";display:block;width:7px;height:13px;margin-top:-3px;border:solid #fff;border-width:0 3px 3px 0;transform:rotate(45deg) scale(0);transition:transform .15s ease}
+.goal > label input:checked{background:var(--done);border-color:var(--done)}
+.goal > label input:checked::after{transform:rotate(45deg) scale(1)}
+:root[data-theme="dark"] .goal > label input::after{border-color:#0c1a17}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .goal > label input::after{border-color:#0c1a17}}
+.goal > label input:checked + span{color:var(--muted)}
+.hide-done .goal.is-done{display:none}
+.hide-done .theme.complete{display:none}
+.goal.lvhide,.theme.nogoals{display:none!important}
+details{border-top:1.5px solid var(--line)}
+summary{cursor:pointer;padding:.7rem 1.25rem;font-weight:700;font-size:.95rem;color:var(--muted);list-style-position:inside}
+.tasks{padding:0 1.25rem 1rem}
+.tasks .hint{margin:0 0 .5rem;font-size:.9rem;color:var(--muted)}
+ol.splist{margin:0;padding-left:1.4rem}
+ol.splist li{padding:.3rem 0;border-top:1px solid var(--line)}
+ol.splist li:first-child{border-top:0}
+.empty{display:none;text-align:center;padding:2rem 1rem;border:1.5px dashed var(--done);border-radius:14px;margin-top:1rem}
+.hide-done.all-done .empty{display:block}
+footer{margin-top:2.5rem;font-size:.85rem;color:var(--muted)}
+footer p{margin:0 0 .5rem}
+
+.testbtn{font:inherit;font-size:.85rem;font-weight:700;margin:.5rem 1.25rem 0 0;padding:.3rem .7rem;border-radius:999px;border:1.5px solid var(--line);background:transparent;color:var(--ink);cursor:pointer;white-space:nowrap}
+.testbtn:hover,.testbtn[aria-expanded="true"]{border-color:var(--ink)}
+.badge[hidden]{display:none}
+.badge{display:inline-block;margin-left:.45rem;font-size:.75rem;font-weight:700;padding:0 .45rem;border-radius:999px;background:var(--done-soft);color:var(--done);vertical-align:2px}
+.dtag{display:inline-block;margin-left:.45rem;font-size:.72rem;font-weight:700;padding:0 .45rem;border-radius:999px;border:1.5px solid var(--line);color:var(--muted);vertical-align:2px;white-space:nowrap}
+.dtag.l1{border-color:var(--l1);color:var(--l1)} .dtag.l2{border-color:var(--l2);color:var(--l2)} .dtag.l3{border-color:var(--l3);color:var(--l3)}
+.quiz{grid-column:1/-1;margin:.2rem 1.25rem .8rem 3.5rem;padding:1rem 1.1rem;border-radius:10px;background:var(--paper);border:1.5px solid var(--line)}
+.quiz[hidden]{display:none}
+.qdel{margin:0 0 .7rem;font-size:.88rem;font-weight:700;padding:.35rem .7rem;border-radius:8px;border-left:3px solid var(--line);background:var(--surface);display:flex;justify-content:space-between;gap:.5rem;flex-wrap:wrap}
+.qdel.l1{border-left-color:var(--l1)} .qdel.l2{border-left-color:var(--l2)} .qdel.l3{border-left-color:var(--l3)}
+.qdel .qn{font-weight:400;color:var(--muted)}
+.qtext{margin:0 0 .8rem;font-weight:700}
+.opts{display:grid;gap:.45rem}
+.opt{font:inherit;text-align:left;padding:.55rem .8rem;border-radius:8px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer;line-height:1.4}
+.opt:hover{border-color:var(--muted)}
+.opt.right{border-color:var(--done);background:var(--done-soft)}
+.opt.wrong{border-color:#C2412D;opacity:.75;text-decoration:line-through}
+.btn.primary{background:var(--ink);color:var(--surface);border-color:var(--ink);font-weight:700}
+textarea.notes{display:block;width:100%;font:inherit;font-size:.95rem;padding:.5rem .65rem;border:1.5px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);resize:vertical}
+.fb{margin:.7rem 0 0;font-weight:700}
+.fb:empty{display:none}
+.fb.ok{color:var(--done)} .fb.no{color:#C2412D}
+:root[data-theme="dark"] .fb.no,:root[data-theme="dark"] .opt.wrong{color:#F08A78;border-color:#F08A78}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .fb.no,:root:not([data-theme="light"]) .opt.wrong{color:#F08A78;border-color:#F08A78}}
+.qactions{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:.8rem}
+.qactions .btn{font-size:.88rem;padding:.35rem .75rem}
+.sol{margin-top:.8rem;padding:.75rem .9rem;border-left:3px solid var(--done);background:var(--surface);border-radius:0 8px 8px 0}
+.sol[hidden]{display:none}
+.sol p{margin:0 0 .5rem}
+ul.keys{list-style:none;margin:0 0 .8rem;padding:0;display:grid;gap:.25rem}
+ul.keys label{display:flex;gap:.6rem;align-items:flex-start;cursor:pointer;padding:.2rem 0}
+ul.keys input{width:1.1rem;height:1.1rem;margin:.2rem 0 0;flex:none;accent-color:var(--done)}
+
+.savebox{background:var(--surface);border:1.5px solid var(--line);border-radius:14px;margin-top:1rem}
+.savebox summary{font-size:1rem;color:var(--ink)}
+.savebody{padding:0 1.25rem 1.1rem}
+.savebody p{margin:.2rem 0 .8rem;max-width:40rem}
+.coderow{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;margin-bottom:.9rem}
+.codeout{font:700 1.05rem/1 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;letter-spacing:.06em;padding:.55rem .75rem;border:1.5px dashed var(--done);border-radius:8px;background:var(--paper);user-select:all;word-break:break-all}
+.coderow input{font:inherit;padding:.45rem .65rem;border:1.5px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);width:19rem;max-width:100%;text-transform:uppercase}
+.savemsg{font-weight:700;font-size:.92rem}
+.lvfilter{display:inline-flex;flex-wrap:wrap;border:1.5px solid var(--line);border-radius:999px;overflow:hidden;background:var(--surface)}
+.lvfilter button{font:inherit;font-size:.9rem;padding:.4rem .85rem;border:0;background:transparent;color:var(--ink);cursor:pointer}
+.lvfilter button+button{border-left:1.5px solid var(--line)}
+.lvfilter button[aria-pressed="true"]{background:var(--ink);color:var(--surface);font-weight:700}
+.delstat{display:flex;flex-wrap:wrap;gap:.4rem .6rem;margin:.9rem 0 0;font-size:.88rem}
+.printname{display:none;font-size:1rem;margin-top:.3rem}
+@media (max-width:560px){
+  .bar{height:64px} .seg span{display:none}
+  .wrap{padding-top:1.25rem}
+  .quiz{margin-left:1rem;margin-right:1rem}.testbtn{margin-right:.75rem}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+@media print{
+  .testbtn,.quiz,.savebox,.badge{display:none!important}
+  body{background:#fff;color:#000;font-size:11pt}
+  .tools,.name input,details,.seg span,.mapnote,.intro{display:none!important}
+  .theme,.map{break-inside:avoid;border-color:#999}
+  .hide-done .goal.is-done,.hide-done .theme.complete{display:block}
+  .printname{display:block!important}
+}
+</style>
+</head>
+<body>
+<div class="wrap" id="app">
+<noscript><div style="margin:0 0 1.25rem;padding:1rem 1.2rem;border:2px solid #C2412D;border-radius:12px;background:#FFF4F1;color:#5A1A0E;font-weight:700;line-height:1.5">Skjemaet virker ikke i denne visningen. Trykk «Last ned» over, åpne filen du lastet ned, og bruk den derfra.</div></noscript>
+  <header>
+    <div>
+      <p class="course">Naturfag (NAT1007) · Muntlig-praktisk eksamen</p>
+      <h1>Hvordan ligger du an?</h1>
+      <p class="printname" id="printname"></p>
+    </div>
+    <div class="name">
+      <label for="navn">Navnet ditt</label>
+      <input id="navn" type="text" autocomplete="name" placeholder="Skriv navnet ditt">
+    </div>
+  </header>
+
+  <section class="map" aria-labelledby="maptitle">
+    <h2 id="maptitle" style="position:absolute;left:-9999px">Pensumkartet</h2>
+    <div class="score">
+      <span class="big" id="pct">0 %</span>
+      <p id="scoretext">av pensum har du krysset av at du kan.</p>
+    </div>
+    <div class="bar" id="bar" role="list"></div>
+    <div class="delstat" id="delstat"></div>
+    <p class="mapnote">Hver blokk er et tema. Jo bredere blokken er, jo større del av pensum er temaet. Blokken fylles opp når du krysser av. Trykk på en blokk for å hoppe til temaet.</p>
+  </section>
+
+  <div class="tools">
+    <label class="toggle"><input type="checkbox" id="hide"> Vis bare det jeg mangler</label>
+    <div class="lvfilter" role="group" aria-label="Vis delmål på nivå"><button type="button" data-lv="0" aria-pressed="true">Alle</button><button type="button" data-lv="1" aria-pressed="false">Kunne</button><button type="button" data-lv="2" aria-pressed="false">Forklare</button><button type="button" data-lv="3" aria-pressed="false">Drøfte</button></div>
+    <span class="spacer"></span>
+    <button class="btn" id="print" type="button">Skriv ut</button>
+    <button class="btn" id="reset" type="button">Nullstill</button>
+  </div>
+  <p class="intro">Kryss av når du føler deg trygg på et delmål – altså at du kunne forklart det for sensor uten notater. Usikker? Trykk «Test deg» og prøv først. Delmålene er merket <b>Kunne</b>, <b>Forklare</b> eller <b>Drøfte</b>. På muntlig eksamen trenger du alle tre, og det er særlig det å forklare sammenhenger og drøfte som gir høy karakter.</p>
+  <details class="savebox" id="savebox">
+    <summary>Lagre fremgangen eller fortsett på en annen enhet</summary>
+    <div class="savebody">
+      <p>Avkrysningene lagres automatisk i denne nettleseren, så du kan lukke siden og fortsette senere. Bytter du PC, nettbrett eller nettleser – eller tømmer nettleserloggen – trenger du koden under. Ta bilde av den eller skriv den ned.</p>
+      <div class="coderow"><span class="codeout" id="codeout"></span><button class="btn" type="button" id="copy">Kopier koden</button><span class="savemsg" id="copymsg" aria-live="polite"></span></div>
+      <label for="codein" style="display:block;font-size:.9rem;color:var(--muted);margin-bottom:.25rem">Har du en kode fra før? Lim den inn her:</label>
+      <div class="coderow"><input id="codein" type="text" autocomplete="off" spellcheck="false" placeholder="F.eks. A1B2-C3D4-…"><button class="btn" type="button" id="load">Hent fremgang</button><span class="savemsg" id="loadmsg" aria-live="polite"></span></div>
+    </div>
+  </details>
+
+  <div id="themes"></div>
+  <div class="empty"><h3>Alt er krysset av</h3><p style="margin:.4rem 0 0">Slå av «Vis bare det jeg mangler» for å se hele listen igjen.</p></div>
+
+  <footer>
+    <p>Temaene og delmålene bygger på kompetansemålene i læreplanen for naturfag (NAT1007). På eksamen skal du forklare hvordan forsøk gjennomføres – derfor er det egne forsøksdelmål. Sjekk alltid forsøkslista og eksamensinformasjonen fra fylket ditt.</p>
+    <p>Bredden på blokkene er et anslag over hvor stor del av pensum hvert tema utgjør. Avkrysningene lagres i denne nettleseren. Bruk lagringskoden for å ta dem med til en annen enhet.</p>
+  </footer>
+</div>
+<script>
+const SUBJ = {"key": "nat-avkrysning-v1", "prefix": "N", "qlang": "nb"};
+const THEMES = [{"id": "metode", "navn": "Naturvitenskapelig metode og forsøk", "kort": "Metode", "w": 12, "bok": "læreboka eller NDLA om naturvitenskapelig metode, variabler og feilkilder", "sp": ["Hva er forskjellen på korrelasjon og årsakssammenheng?", "Hvorfor gjentar forskere forsøk mange ganger?", "Hva er fagfellevurdering?", "Hva ville du gjort annerledes hvis du gjorde forsøket på nytt?"], "mal": [["Forklare hva en hypotese er, og hvordan den testes", 1, [["m", "Hva er en hypotese?", "En mulig forklaring som kan testes med et forsøk.", ["Et resultat som er bevist.", "En liste over utstyret du trenger.", "Konklusjonen i en rapport."], "Hypotesen lages før forsøket. Resultatene viser om den ser ut til å stemme eller ikke."], ["o", "Forklar gangen i et naturvitenskapelig forsøk, fra problemstilling til konklusjon.", ["Problemstilling", "Hypotese", "Plan, utstyr og variabler", "Gjennomføring, observasjoner og målinger", "Resultater, feilkilder og konklusjon"]]]], ["Forklare uavhengig, avhengig og kontrollerte variabler", 1, [["m", "Du tester om temperaturen påvirker hvor fort sukker løses i vann. Hva er den uavhengige variabelen?", "Temperaturen på vannet", ["Tiden det tar før sukkeret er løst", "Mengden vann", "Typen sukker"], "Den uavhengige variabelen er det du endrer. Den avhengige er det du måler (tiden). Mengde vann og type sukker holdes like – de er kontrollerte variabler."], ["o", "Hvorfor er det viktig å bare endre én variabel om gangen i et forsøk?", ["Uavhengig variabel: det du endrer", "Avhengig variabel: det du måler", "Kontrollerte variabler: det du holder likt", "Endrer du flere ting, vet du ikke hva som ga resultatet", "Et eksempel"]]]], ["Forklare feilkilder og hvordan de kan reduseres", 2, [["m", "Hva er en systematisk feilkilde?", "En feil som påvirker alle målingene i samme retning, for eksempel en vekt som viser 2 g for mye.", ["En feil som skjer helt tilfeldig hver gang.", "At du skriver feil i rapporten.", "At forsøket blir avbrutt."], "Systematiske feil oppdages ved å kalibrere utstyret. Tilfeldige feil reduseres ved å gjenta målingene og regne gjennomsnitt."], ["o", "Velg et forsøk du kan. Hvilke feilkilder kunne det ha, og hvordan kunne du redusert dem?", ["Navngi forsøket", "Tilfeldige og systematiske feilkilder", "Gjenta målingene og regn gjennomsnitt", "Kalibrer og bruk nøyaktig utstyr", "Hvordan feilkildene kan påvirke konklusjonen"]]]], ["Forklare et forsøk muntlig med riktige fagbegreper", 2, [["m", "Hvorfor bruker vi en kontrollgruppe i et forsøk?", "For å ha noe å sammenligne med, slik at vi ser om det vi endret, ga effekten.", ["For å gjøre forsøket raskere.", "For å slippe å skrive hypotese.", "For å bruke mindre utstyr."], "Kontrollgruppen behandles likt, bortsett fra den ene tingen du tester."], ["o", "Forklar hvordan du ville gjennomført et forsøk for å teste om lys påvirker plantevekst. Du skal ikke gjøre forsøket, bare forklare det.", ["Hypotese", "To grupper like planter (samme art, jord, vann og temperatur)", "Én gruppe i lys og én i mørke (kontrollgruppe)", "Måle høyden over flere dager, med flere planter i hver gruppe", "Feilkilder og konklusjon"]]]], ["Drøfte hva som gjør naturvitenskapelig kunnskap pålitelig", 3, [["m", "Hva betyr det at et forsøk er reproduserbart?", "At andre kan gjenta forsøket og få samme resultat.", ["At forsøket bare kan gjøres én gang.", "At resultatet er skrevet i en bok.", "At forsøket er billig."], "Reproduserbarhet er et viktig krav i naturvitenskapen."], ["o", "Drøft: Hvordan kan vi vite om en påstand om helse eller klima på sosiale medier er til å stole på?", ["Hvem er avsenderen, og har de interesser i saken?", "Fagfellevurdering og vitenskapelig konsensus", "Korrelasjon er ikke det samme som årsak", "Størrelsen på undersøkelsen", "En begrunnet konklusjon"]]]]]}, {"id": "okologi", "navn": "Økologi og biologisk mangfold", "kort": "Økologi", "w": 12, "bok": "læreboka eller NDLA om økosystemer, næringskjeder og biologisk mangfold", "sp": ["Hva skjer i et økosystem hvis en art forsvinner?", "Hva er en fremmed art? Gi et eksempel.", "Hvorfor er nedbryterne viktige?", "Hva er forskjellen på energistrøm og stoffkretsløp?"], "mal": [["Forklare begrepene art, populasjon, samfunn og økosystem", 1, [["m", "Hva er en populasjon?", "Alle individene av samme art som lever i et bestemt område samtidig.", ["Alle artene i et område.", "Alle levende og ikke-levende ting i et område.", "Ett enkelt dyr."], "Flere populasjoner sammen er et samfunn. Samfunnet og miljøet rundt (lys, vann, jord) er et økosystem."], ["o", "Forklar begrepene art, populasjon, samfunn og økosystem med et eksempel.", ["Art: individer som kan få fruktbart avkom sammen", "Populasjon: individer av én art i et område", "Samfunn: alle populasjonene i et område", "Økosystem: samfunnet pluss de abiotiske faktorene", "Et konkret eksempel, som en skog eller et vann"]]]], ["Forklare næringskjeder, næringsnett og energistrømmen", 1, [["m", "Hvorfor er det færre rovdyr enn planteetere i et økosystem?", "Fordi mye energi går tapt som varme på hvert trinn i næringskjeden.", ["Fordi rovdyr lever kortere.", "Fordi planteetere spiser rovdyr.", "Fordi rovdyr ikke trenger energi."], "Bare rundt 10 % av energien går videre fra ett trinn til det neste."], ["o", "Forklar en næringskjede fra et norsk økosystem, med produsenter, konsumenter og nedbrytere.", ["Produsenter: planter som lager energi med fotosyntese", "Primær- og sekundærkonsumenter", "Toppredator", "Nedbrytere", "Energien strømmer gjennom, mens stoffene går i kretsløp"]]]], ["Forklare fotosyntese og celleånding", 1, [["m", "Hva er riktig for fotosyntesen?", "Karbondioksid + vann + lysenergi → glukose + oksygen", ["Glukose + oksygen → karbondioksid + vann + energi", "Oksygen + vann + lysenergi → karbondioksid + glukose", "Karbondioksid + oksygen → vann + glukose"], "Celleåndingen er omvendt: glukose + oksygen → karbondioksid + vann + energi."], ["o", "Forklar sammenhengen mellom fotosyntese og celleånding.", ["Fotosyntese i kloroplastene: CO₂ + vann + lys → glukose + O₂", "Celleånding i mitokondriene: glukose + O₂ → CO₂ + vann + energi", "Prosessene er motsatte av hverandre", "Begge er en del av karbonets kretsløp"]]]], ["Forklare biologisk mangfold og hvorfor det er viktig", 2, [["m", "Hva er den største trusselen mot biologisk mangfold i dag?", "Arealendringer – at leveområdene til arter blir ødelagt eller bygd ned.", ["Vulkanutbrudd.", "At det finnes for mange arter.", "Meteornedslag."], "Andre store trusler er klimaendringer, forurensning, fremmede arter og overbeskatning."], ["o", "Hva er økosystemtjenester? Gi eksempler, og forklar hvorfor tap av arter kan skade oss.", ["Økosystemtjenester: goder naturen gir oss", "Eksempler: pollinering, rent vann, mat, karbonlagring, medisiner", "Biologisk mangfold på tre nivåer: gener, arter, økosystemer", "Trusler: arealendringer, klima, forurensning, fremmede arter", "Hvorfor tap av én art kan påvirke mange andre"]]]], ["Forklare et feltarbeid om økologi", 2, [["m", "Hva er en abiotisk faktor?", "En ikke-levende faktor i miljøet, for eksempel temperatur eller lys.", ["Et dyr som spiser planter.", "En bakterie i jorda.", "En art som er utryddet."], "Biotiske faktorer er levende, som rovdyr og konkurrenter. Abiotiske er ikke-levende, som lys, vann, temperatur og pH."], ["o", "Forklar hvordan du kan undersøke artsmangfoldet i et område, for eksempel med en ruteanalyse.", ["Velg områdene du vil sammenligne", "Legg ut flere ruter (for eksempel 1 × 1 m) tilfeldig", "Registrer artene og antallet i hver rute", "Mål abiotiske faktorer som lys, fuktighet og pH", "Feilkilder: artsbestemmelse og hvor rutene legges"]]]]]}, {"id": "klima", "navn": "Klima og bærekraft", "kort": "Klima", "w": 12, "bok": "læreboka eller NDLA om drivhuseffekten, karbonets kretsløp og bærekraftig utvikling", "sp": ["Hva er forskjellen på vær og klima?", "Hva er karbonfangst og -lagring?", "Hvordan vet forskerne at klimaet endrer seg?", "Hva er en tilbakekoblingsmekanisme? Gi et eksempel."], "mal": [["Forklare drivhuseffekten", 1, [["m", "Hva er den naturlige drivhuseffekten?", "At gasser i atmosfæren holder på noe av varmestrålingen fra jorda, slik at det blir varmere enn det ellers ville vært.", ["At ozonlaget slipper inn mer sollys.", "At drivhus i landbruket varmer opp jorda.", "At sola blir varmere."], "Uten drivhuseffekten ville gjennomsnittstemperaturen vært rundt −18 °C i stedet for rundt +15 °C."], ["m", "Hvilken gass bidrar mest til økningen i den menneskeskapte drivhuseffekten?", "Karbondioksid (CO₂)", ["Oksygen (O₂)", "Nitrogen (N₂)", "Helium (He)"], "CO₂ kommer særlig fra forbrenning av kull, olje og gass. Metan og lystgass bidrar også."], ["o", "Forklar forskjellen på den naturlige og den menneskeskapte drivhuseffekten.", ["Sola sender kortbølget stråling, jorda sender ut langbølget varmestråling (IR)", "Drivhusgasser (CO₂, metan, vanndamp, lystgass) tar opp og sender tilbake varme", "Naturlig: rundt +15 °C i stedet for −18 °C", "Menneskeskapt: fossilt brensel, avskoging og landbruk gir mer drivhusgass", "Følge: global oppvarming"]]]], ["Forklare følger av klimaendringene", 1, [["m", "Hvorfor stiger havnivået når kloden blir varmere?", "Fordi isbreer og innlandsis smelter, og fordi vann utvider seg når det blir varmere.", ["Fordi det regner mer over havet.", "Fordi havbunnen synker.", "Fordi fisken blir større."], "Smelting av havis påvirker havnivået lite, fordi isen allerede flyter. Det er isen på land som betyr mest."], ["o", "Hvilke følger kan klimaendringene få – i verden og i Norge?", ["Høyere temperatur og havnivå", "Mer ekstremvær: tørke, flom, kraftig regn", "Endringer i økosystemer og artsutbredelse", "I Norge: mer nedbør, skred, kortere vintre", "Følger for mat, helse og migrasjon"]]]], ["Forklare karbonets kretsløp", 1, [["m", "Hvilken prosess tar CO₂ ut av atmosfæren?", "Fotosyntese", ["Forbrenning", "Celleånding", "Vulkanutbrudd"], "Planter og alger tar opp CO₂ i fotosyntesen. Forbrenning, celleånding og vulkaner slipper ut CO₂."], ["o", "Forklar karbonets kretsløp, og hvordan mennesker har påvirket det.", ["Karbonlagre: atmosfæren, hav, planter, jord, fossilt brensel", "Fotosyntese tar opp CO₂", "Celleånding og nedbrytning slipper ut CO₂", "Mennesker henter opp karbon som var lagret i millioner av år", "Mer CO₂ i lufta og havforsuring"]]]], ["Forklare bærekraftig utvikling", 2, [["m", "Hva er den vanlige definisjonen av bærekraftig utvikling, fra Brundtland-kommisjonen?", "Utvikling som dekker dagens behov uten å ødelegge mulighetene for at kommende generasjoner skal dekke sine.", ["Utvikling som gir størst mulig økonomisk vekst.", "At ingen får bruke naturressurser.", "At alle land skal ha like mye penger."], "Rapporten kom i 1987, med Gro Harlem Brundtland som leder."], ["o", "Bærekraft har tre dimensjoner. Forklar dem med et eksempel.", ["Miljø", "Økonomi", "Sosiale forhold", "Et konkret eksempel (for eksempel elbil, matsvinn eller fiskeoppdrett)", "Hvordan dimensjonene kan komme i konflikt"]]]], ["Drøfte tiltak mot klimaendringer", 3, [["m", "Hva er en tilbakekoblingsmekanisme i klimasystemet?", "En prosess som forsterker eller demper oppvarmingen, for eksempel at smeltende is gjør at jorda reflekterer mindre sollys.", ["En maskin som fjerner CO₂ fra lufta.", "En lov om utslipp.", "At været blir som før etter en storm."], "Når hvit is smelter, kommer mørkere hav og land fram. Det tar opp mer varme, og oppvarmingen forsterkes."], ["o", "Drøft: Hvilke klimatiltak er mest effektive – det den enkelte kan gjøre, eller det politikerne kan gjøre?", ["Eksempler på tiltak for den enkelte", "Eksempler på politiske tiltak (avgifter, krav, fornybar energi)", "Internasjonalt samarbeid (Parisavtalen)", "Hvor stor effekt tiltakene har", "En begrunnet konklusjon"]]]]]}, {"id": "energi", "navn": "Energi og energiomforming", "kort": "Energi", "w": 14, "bok": "læreboka eller NDLA om energiformer, virkningsgrad og energikilder", "sp": ["Hva er forskjellen på energi og effekt?", "Hvorfor er varme en «dårlig» energiform?", "Hvorfor er en varmepumpe energieffektiv?", "Hvor kommer nesten all energi på jorda opprinnelig fra?"], "mal": [["Forklare energiloven og ulike energiformer", 1, [["m", "Hva sier energiloven (termodynamikkens første lov)?", "Energi kan verken oppstå eller forsvinne, bare gå over fra én form til en annen.", ["Energi blir borte når vi bruker den.", "Det finnes bare én energiform.", "Energi kan lages fra ingenting i et kraftverk."], "Når vi «bruker» energi, går den over til andre former – ofte varme."], ["o", "Gi eksempler på energiformer og energiomforminger i hverdagen.", ["Kinetisk, potensiell, kjemisk, elektrisk, termisk energi og stråling", "Vannkraft: potensiell → kinetisk → elektrisk", "Kroppen: kjemisk → bevegelse og varme", "Energien blir ikke borte (energiloven)"]]]], ["Forklare virkningsgrad og energikvalitet", 1, [["m", "En lyspære bruker 60 J elektrisk energi og gir 6 J lys. Hva er virkningsgraden?", "10 %", ["6 %", "60 %", "90 %"], "Virkningsgrad = nyttig energi / tilført energi = 6 / 60 = 0,10 = 10 %. Resten blir varme."], ["o", "Hva er energikvalitet, og hva sier termodynamikkens andre lov?", ["Energi blir ikke borte, men får lavere kvalitet", "Elektrisk energi har høy kvalitet, varme lav", "Andre lov: uorden (entropi) øker, varme spres", "Virkningsgrad er alltid under 100 %", "Et eksempel"]]]], ["Forklare fornybare og ikke-fornybare energikilder", 1, [["m", "Hvilken energikilde er ikke fornybar?", "Naturgass", ["Vannkraft", "Vindkraft", "Solenergi"], "Kull, olje og naturgass er fossile og tar millioner av år å danne. Fornybare kilder fornyes hele tiden."], ["o", "Sammenlign to energikilder, for eksempel vannkraft og vindkraft. Hva er fordelene og ulempene?", ["Hvordan hver kilde gir energi", "Fornybar eller ikke", "Fordeler: utslipp, stabilitet, pris", "Ulemper: naturinngrep, værvariasjon, avfall", "Hvilken du mener passer best i Norge, og hvorfor"]]]], ["Forklare hvordan strøm produseres i et kraftverk", 2, [["m", "Hva skjer i en generator?", "Bevegelse omdannes til elektrisk energi ved at en magnet og en spole roterer i forhold til hverandre.", ["Varme omdannes til lys.", "Kjemisk energi lagres som i et batteri.", "Vann omdannes til elektrisitet."], "Dette kalles elektromagnetisk induksjon. Nesten alle kraftverk bruker generatorer."], ["o", "Forklar hvordan et vannkraftverk produserer strøm.", ["Potensiell energi i vannet i magasinet", "Vannet renner ned i rør og får kinetisk energi", "Turbinen drives rundt", "Generatoren gir strøm (induksjon)", "Høy virkningsgrad, rundt 90 %"]]]], ["Forklare et forsøk om energi", 2, [["m", "Hvorfor blir virkningsgraden til en vannkoker aldri 100 %?", "Noe av varmen går til å varme opp selve kokeren og lufta rundt.", ["Fordi vann ikke kan varmes opp.", "Fordi strømmen forsvinner i ledningen.", "Fordi termometeret alltid viser feil."], "Den nyttige energien er bare det som går til å varme opp vannet."], ["o", "Forklar hvordan du kan måle virkningsgraden til en vannkoker. Du skal ikke gjøre forsøket, bare forklare.", ["Mål massen til vannet og start- og slutt-temperaturen", "Tilført energi: effekt × tid, eller en energimåler", "Nyttig energi: Q = c · m · ΔT (c for vann er 4,18 kJ/(kg · °C))", "Virkningsgrad = nyttig energi / tilført energi", "Feilkilder: varmetap og unøyaktige målinger"]]]]]}, {"id": "kjemi", "navn": "Stoffer og kjemiske reaksjoner", "kort": "Kjemi", "w": 14, "bok": "læreboka eller NDLA om atomer, kjemiske reaksjoner, syrer og baser og miljøgifter", "sp": ["Hva er forskjellen på et grunnstoff og en kjemisk forbindelse?", "Hva betyr faresymbolene på et vaskemiddel?", "Hvorfor er havforsuring et problem?", "Hva er en katalysator?"], "mal": [["Beskrive atomets oppbygning og periodesystemet", 1, [["m", "Hva bestemmer hvilket grunnstoff et atom er?", "Antall protoner i kjernen", ["Antall nøytroner", "Antall elektroner i ytterste skall", "Hvor tungt atomet er"], "Antall protoner er atomnummeret. Karbon har alltid 6 protoner."], ["o", "Forklar hvordan et atom er bygd opp, og hvordan periodesystemet er ordnet.", ["Kjernen med protoner og nøytroner, elektroner i skall rundt", "Atomnummer = antall protoner", "Periodesystemet er ordnet etter atomnummer", "Grupper: like egenskaper og like mange elektroner ytterst", "Perioder: antall elektronskall"]]]], ["Forklare kjemiske reaksjoner og tegn på reaksjon", 1, [["m", "Hvilket av disse er tegn på at en kjemisk reaksjon har skjedd?", "Det dannes gass, og fargen endrer seg.", ["Is smelter til vann.", "Vann fordamper.", "Et glass knuser."], "I en kjemisk reaksjon dannes nye stoffer. Smelting og fordamping er fysiske endringer – det er fortsatt vann."], ["o", "Hva er forskjellen på en kjemisk reaksjon og en fysisk endring? Gi eksempler.", ["Kjemisk reaksjon: nye stoffer dannes", "Tegn: gass, farge, varme eller lys, felling", "Fysisk endring: samme stoff, for eksempel smelting eller løsning", "Massen er den samme før og etter", "Eksempler på begge"]]]], ["Forklare syrer, baser og pH", 1, [["m", "Hva betyr det at en løsning har pH 3?", "Løsningen er sur.", ["Løsningen er nøytral.", "Løsningen er basisk.", "Løsningen inneholder ikke vann."], "pH under 7 er surt, 7 er nøytralt, og over 7 er basisk."], ["m", "Hva skjer når en syre og en base blandes i riktig forhold?", "De nøytraliserer hverandre, og det dannes vann og et salt.", ["Det blir en sterkere syre.", "Blandingen eksploderer alltid.", "Ingenting skjer."], "Syre + base → salt + vann kalles nøytralisering."], ["o", "Hva er syrer og baser? Gi eksempler fra hverdagen, og forklar pH-skalaen.", ["pH-skalaen fra 0 til 14, 7 er nøytralt", "Syrer gir H⁺-ioner (H₃O⁺) i vann", "Eksempler: eddik, sitron, magesyre – og baser som såpe, salmiakk, natron", "Nøytralisering", "Indikatorer viser pH"]]]], ["Forklare stoffer i hverdagen og miljøgifter", 2, [["m", "Hvorfor er miljøgifter som PCB og kvikksølv ekstra farlige for dyr høyt oppe i næringskjeden?", "Fordi giftene hopes opp, og konsentrasjonen øker for hvert trinn.", ["Fordi rovdyr spiser mer planter.", "Fordi giftene blir brutt ned i dyrene.", "Fordi rovdyr lever i forurenset vann."], "Dette kalles biomagnifikasjon. Isbjørn og rovfugl kan få svært høye nivåer."], ["o", "Hva er miljøgifter, og hvordan kan de påvirke mennesker og natur?", ["Brytes sakte ned og lagres i fett", "Hopes opp i næringskjeden", "Eksempler: PCB, kvikksølv, PFAS", "Følger for helse og dyreliv", "Regler og faresymboler"]]]], ["Forklare et kjemiforsøk", 2, [["m", "Hva gjør en indikator?", "Den skifter farge etter hvor sur eller basisk en løsning er.", ["Den gjør løsningen nøytral.", "Den måler temperaturen.", "Den gjør reaksjonen raskere."], "Rødkålsaft, lakmus og pH-papir er eksempler på indikatorer."], ["o", "Forklar hvordan du kan bruke rødkålsaft som indikator for å finne ut om stoffer er sure eller basiske.", ["Kok rødkål og sil av saften", "Tilsett litt av hvert stoff i hver sin prøve", "Rød/rosa = surt, lilla = nøytralt, blå/grønn = basisk", "Sammenlign med pH-papir", "Verneutstyr og feilkilder"]]]]]}, {"id": "genetikk", "navn": "Genetikk og bioteknologi", "kort": "Genetikk", "w": 12, "bok": "læreboka eller NDLA om DNA, arv og bioteknologi", "sp": ["Hva er en mutasjon?", "Hva er forskjellen på genotype og fenotype?", "Hvorfor er reglene for bioteknologi strengere for mennesker enn for planter?", "Hva kan en gentest fortelle deg – og hva kan den ikke fortelle?"], "mal": [["Forklare DNA, gener og kromosomer", 1, [["m", "Hvor mange kromosomer har en vanlig menneskecelle?", "46", ["23", "48", "92"], "Vi har 23 kromosompar – ett sett fra mor og ett fra far. Kjønnsceller har 23."], ["o", "Forklar sammenhengen mellom DNA, gener, kromosomer og proteiner.", ["DNA ligger i cellekjernen og er bygd av fire baser (A, T, C, G)", "Et gen er en oppskrift på et protein", "Kromosomer er pakket DNA, 46 i hver celle", "Proteinene bestemmer egenskapene våre"]]]], ["Forklare dominant og recessiv arv", 1, [["m", "Begge foreldrene er bærere (Aa) av et recessivt gen for en sykdom. Hva er sannsynligheten for at et barn får sykdommen (aa)?", "25 %", ["50 %", "75 %", "0 %"], "Krysningsskjema Aa × Aa gir AA, Aa, Aa og aa. Bare aa – én av fire – får sykdommen."], ["o", "Forklar dominant og recessiv arv. Bruk et krysningsskjema.", ["Alleler: varianter av samme gen", "Dominant allel vises selv med bare én kopi, recessiv trenger to", "Genotype og fenotype", "Homozygot og heterozygot", "Krysningsskjema Aa × Aa → 1 AA : 2 Aa : 1 aa"]]]], ["Forklare hvordan gener og miljø sammen påvirker egenskaper", 2, [["m", "Eneggede tvillinger har like gener, men kan likevel bli ulike. Hvorfor?", "Fordi miljøet – som kosthold, trening og livsstil – også påvirker egenskapene.", ["Fordi genene endrer seg hver dag.", "Fordi de har ulike foreldre.", "Fordi bare den ene har DNA."], "De fleste egenskaper er et resultat av både arv og miljø."], ["o", "Gi eksempler på egenskaper som påvirkes av både gener og miljø.", ["Høyde, vekt og muskler", "Risiko for sykdommer som type 2-diabetes", "Tvillingstudier", "Epigenetikk: miljøet kan skru gener av og på", "Hvorfor det er feil å si at alt er bestemt av genene"]]]], ["Forklare bioteknologi, som genmodifisering og CRISPR", 2, [["m", "Hva er CRISPR?", "Et verktøy som kan klippe og endre DNA på et bestemt sted.", ["En vaksine mot influensa.", "En maskin som leser av fingeravtrykk.", "En type plantegift."], "CRISPR gjør genredigering mye enklere og billigere enn før."], ["o", "Hva er genmodifisering? Gi eksempler på hvordan bioteknologi brukes i dag.", ["GMO: organismer med endret arvestoff", "Insulin produsert av bakterier", "Genmodifiserte planter", "Gentester og DNA-bevis", "CRISPR og genterapi"]]]], ["Drøfte etiske spørsmål i bioteknologi", 3, [["m", "Hva er et etisk argument mot å genredigere menneskeembryoer?", "Endringene arves videre til senere generasjoner, og vi kjenner ikke alle følgene.", ["Det er for billig.", "Det er umulig å gjøre.", "Embryoer har ikke DNA."], "Andre argumenter handler om «designerbabyer», sortering og menneskeverd."], ["o", "Drøft: Bør det være lov å endre gener i embryoer for å fjerne alvorlige sykdommer?", ["Mulige fordeler: færre alvorlige arvelige sykdommer", "Risiko: ukjente følger, og endringene arves", "«Designerbabyer» og sortering", "Bioteknologiloven i Norge er streng", "En begrunnet konklusjon"]]]]]}, {"id": "helse", "navn": "Helse, immunforsvar og sykdommer", "kort": "Helse", "w": 12, "bok": "læreboka eller NDLA om immunforsvaret, vaksiner, antibiotika og seksuell helse", "sp": ["Hva er forskjellen på medfødt og ervervet immunforsvar?", "Hvorfor må vi ta influensavaksine hvert år?", "Hva er en pandemi?", "Hvorfor kan det være farlig å slutte med en antibiotikakur for tidlig?"], "mal": [["Forklare forskjellen på bakterier og virus", 1, [["m", "Hvorfor virker ikke antibiotika mot virus?", "Fordi antibiotika angriper deler av bakteriecellene som virus ikke har.", ["Fordi virus er større enn bakterier.", "Fordi virus bare finnes i dyr.", "Fordi antibiotika er for svakt."], "Virus har ikke egne celler og formerer seg inne i cellene våre."], ["o", "Hva er forskjellen på bakterier og virus? Gi eksempler på sykdommer de gir.", ["Bakterier: levende encellede organismer som kan formere seg selv", "Virus: må inn i en vertscelle for å formere seg", "Eksempler på bakteriesykdommer og virussykdommer", "Antibiotika virker bare mot bakterier"]]]], ["Forklare hvordan immunforsvaret virker", 1, [["m", "Hva gjør antistoffer?", "De binder seg til bestemte antigener på inntrengere, slik at de blir uskadeliggjort.", ["De dreper alle celler i kroppen.", "De lager feber.", "De er en type antibiotika."], "Antistoffer lages av B-celler (plasmaceller) og passer bare til ett bestemt antigen."], ["o", "Forklar hva som skjer i kroppen når du blir smittet av et virus.", ["Det ytre forsvaret: hud og slimhinner", "Det medfødte forsvaret: betennelse, eteceller, feber", "Det ervervede forsvaret: B-celler og antistoffer, T-celler", "Hukommelsesceller gjør at du blir immun"]]]], ["Forklare hvordan vaksiner virker", 1, [["m", "Hvordan virker en vaksine?", "Den gir kroppen ufarlige deler av, eller svekket, smittestoff, slik at immunforsvaret lager hukommelsesceller.", ["Den dreper bakteriene i kroppen med en gang.", "Den gir deg sykdommen i full styrke.", "Den virker bare mens du har feber."], "Hvis du senere blir smittet, kjenner immunforsvaret igjen smittestoffet og reagerer raskt."], ["m", "Hva er flokkimmunitet?", "At så mange er immune at smitten ikke sprer seg, slik at også de uvaksinerte blir beskyttet.", ["At bare dyr kan bli smittet.", "At alle må ta vaksinen samme dag.", "At immunforsvaret blir sterkere i store grupper."], "Flokkimmunitet beskytter dem som ikke kan ta vaksine, for eksempel spedbarn og syke."], ["o", "Forklar hvordan vaksiner virker, og hvorfor det er viktig at mange vaksinerer seg.", ["Vaksinen inneholder ufarlige deler av, eller svekket, smittestoff", "Kroppen lager antistoffer og hukommelsesceller", "Rask reaksjon ved senere smitte", "Flokkimmunitet beskytter de sårbare", "Eksempler fra vaksineprogrammet"]]]], ["Forklare antibiotikaresistens", 2, [["m", "Hvordan oppstår antibiotikaresistens?", "Bakterier som tilfeldig tåler antibiotika, overlever og formerer seg, slik at de resistente blir flere.", ["Kroppen venner seg til antibiotika.", "Virus muterer når du tar antibiotika.", "Antibiotika blir svakere når den blir gammel."], "Dette er naturlig utvalg. Jo mer antibiotika som brukes, jo raskere sprer resistensen seg."], ["o", "Hva er antibiotikaresistens, og hvordan kan vi motvirke den?", ["Naturlig utvalg av resistente bakterier", "Overforbruk hos mennesker og dyr", "Følge: vanlige infeksjoner blir vanskelige å behandle", "Tiltak: bruke antibiotika bare når det trengs, og fullføre kuren", "Smittevern og globalt samarbeid"]]]], ["Forklare seksuell helse og seksuelt overførbare infeksjoner", 2, [["m", "Hvilken seksuelt overførbar infeksjon er den vanligste i Norge, og kan behandles med antibiotika?", "Klamydia", ["HIV", "Herpes", "HPV"], "Klamydia skyldes en bakterie og gir ofte ingen symptomer. HIV, herpes og HPV er virus."], ["o", "Hvordan kan man beskytte seg mot seksuelt overførbare infeksjoner?", ["Kondom beskytter mot smitte", "Testing, fordi mange infeksjoner ikke gir symptomer", "HPV-vaksinen", "Forskjellen på prevensjon og beskyttelse mot smitte", "Hvor man kan få hjelp og testing"]]]]]}, {"id": "straling", "navn": "Stråling og radioaktivitet", "kort": "Stråling", "w": 12, "bok": "læreboka eller NDLA om det elektromagnetiske spekteret, UV-stråling og radioaktivitet", "sp": ["Hva er forskjellen på ioniserende og ikke-ioniserende stråling?", "Hvordan brukes stråling på sykehus?", "Hva skjedde i Tsjernobyl, og hvordan merket Norge det?", "Er mobilstråling farlig?"], "mal": [["Beskrive det elektromagnetiske spekteret", 1, [["m", "Hvilken type stråling har høyest energi?", "Gammastråling", ["Radiobølger", "Synlig lys", "Infrarød stråling"], "Jo kortere bølgelengde, jo høyere energi. Gammastråling har kortest bølgelengde."], ["o", "Forklar det elektromagnetiske spekteret, og gi eksempler på hva de ulike typene stråling brukes til.", ["Fra radiobølger til gammastråling", "Kortere bølgelengde = høyere energi", "Bruk: mobil, mikrobølgeovn, varmekamera, røntgen, strålebehandling", "Ioniserende stråling (røntgen og gamma) kan rive løs elektroner og skade celler"]]]], ["Forklare ioniserende stråling og radioaktivitet", 1, [["m", "Hva betyr halveringstid?", "Tiden det tar før halvparten av de radioaktive kjernene i en prøve har gått i oppløsning.", ["Tiden det tar før strålingen er helt borte.", "Halvparten av levetiden til et menneske.", "Tiden det tar å bygge et kjernekraftverk."], "Etter to halveringstider er det en firedel igjen, etter tre en åttedel."], ["m", "Hvilken type radioaktiv stråling stoppes allerede av et papirark?", "Alfastråling", ["Gammastråling", "Betastråling", "Røntgenstråling"], "Betastråling stoppes av noen millimeter aluminium. Gammastråling trenger tykk bly eller betong."], ["o", "Hva er radioaktivitet? Forklar alfa-, beta- og gammastråling.", ["Ustabile atomkjerner sender ut stråling", "Alfa: heliumkjerne, stoppes av papir", "Beta: elektron, stoppes av aluminium", "Gamma: elektromagnetisk, trenger bly eller betong", "Ioniserende stråling kan skade DNA, og halveringstid"]]]], ["Forklare UV-stråling og helse", 2, [["m", "Hvorfor er UV-stråling skadelig for huden?", "Den har nok energi til å skade DNA i hudcellene, noe som kan gi kreft.", ["Den gjør huden kald.", "Den inneholder radioaktive partikler.", "Den er ikke skadelig."], "UV gir også D-vitamin, men for mye gir solbrenthet og økt risiko for hudkreft."], ["o", "Forklar hvordan ozonlaget beskytter oss, og hva UV-stråling gjør med kroppen.", ["Ozonlaget tar opp mye av UV-strålingen", "Positivt: D-vitamin", "Negativt: solbrenthet, hudkreft, øyeskader", "UV-indeks og solbeskyttelse", "Ozonhullet og Montrealprotokollen (forbud mot KFK)"]]]], ["Drøfte bruk av stråling – nytte og risiko", 3, [["m", "Hvorfor er radon et helseproblem i Norge?", "Radon er en radioaktiv gass fra berggrunnen som kan samle seg i hus og øke risikoen for lungekreft.", ["Radon er en giftig plante.", "Radon kommer fra mobilmaster.", "Radon gir solbrenthet."], "Radon kan måles, og man kan ventilere eller tette grunnmuren."], ["o", "Drøft fordeler og ulemper ved kjernekraft.", ["Ingen CO₂-utslipp under drift, og stabil strøm", "Risiko for ulykker (Tsjernobyl 1986, Fukushima 2011)", "Radioaktivt avfall med lang halveringstid", "Kostnad og byggetid", "Sammenligning med andre energikilder, og en begrunnet konklusjon"]]]]]}];
+
+const sh=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const LV = ["Alle","Kunne","Forklare","Drøfte"];
+const LVTXT = ["","Kunne – fakta og begreper du må ha på plass.","Forklare – vis at du forstår hvordan og hvorfor.","Drøfte – se saken fra flere sider og kom fram til en begrunnet mening."];
+const KEY = SUBJ.key;
+const WSUM = THEMES.reduce((a,t) => a + t.w, 0);
+const TH = {}; THEMES.forEach(t => TH[t.id] = t);
+
+let state = { checked:{}, tested:{}, name:"", hide:false, lv:0, qi:{} };
+try { const s = localStorage.getItem(KEY); if (s) state = Object.assign(state, JSON.parse(s)); } catch(e) {}
+if (!state.tested) state.tested = {};
+if (!state.qi) state.qi = {};
+const ALLIDS = []; THEMES.forEach(t => t.mal.forEach((_,i) => ALLIDS.push(t.id+"-"+i)));
+function save(){ try { localStorage.setItem(KEY, JSON.stringify(state)); } catch(e) {} }
+
+const bar = document.getElementById("bar");
+const themesEl = document.getElementById("themes");
+
+THEMES.forEach(t => {
+  const seg = document.createElement("button");
+  seg.type = "button"; seg.className = "seg"; seg.setAttribute("role","listitem");
+  seg.style.setProperty("--w", t.w); seg.title = t.navn;
+  seg.innerHTML = `<div class="fill"></div><span>${esc(t.kort)}</span>`;
+  seg.addEventListener("click", () => document.getElementById("t-"+t.id).scrollIntoView({behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto":"smooth", block:"start"}));
+  t.seg = seg; bar.appendChild(seg);
+
+  const sec = document.createElement("section");
+  sec.className = "theme"; sec.id = "t-"+t.id;
+  const pct = Math.round(t.w / WSUM * 100);
+  const lc = [0,0,0,0]; t.mal.forEach(m => lc[m[1]]++);
+  const tags = [`<span class="tag">Ca. ${pct} % av pensum</span>`];
+  [1,2,3].forEach(l => { if (lc[l]) tags.push(`<span class="tag l${l}">${LV[l]}: ${lc[l]}</span>`); });
+  sec.innerHTML = `
+    <div class="thead">
+      <div class="trow"><h2>${esc(t.navn)}</h2><span class="count" aria-live="polite"></span></div>
+      <div class="meta">${tags.join("")}</div>
+      <p class="book">Les mer: ${esc(t.bok)}</p>
+      <div class="minibar"><i></i></div>
+    </div>
+    <ul class="goals">${t.mal.map((m,i) => {
+      const id = t.id+"-"+i, l = m[1];
+      return `<li class="goal" data-id="${id}" data-lv="${l}"><label><input type="checkbox" data-id="${id}"><span>Jeg kan ${esc(m[0].charAt(0).toLowerCase()+m[0].slice(1))}<span class="dtag l${l}">${LV[l]}</span><span class="badge" hidden>Testet</span></span></label><button type="button" class="testbtn" data-test="${id}" aria-expanded="false">Test deg</button><div class="quiz" hidden></div></li>`;
+    }).join("")}</ul>
+    <details><summary>Sensors oppfølgingsspørsmål (${t.sp.length})</summary>
+      <div class="tasks"><p class="hint">Slike spørsmål kan sensor stille. Øv ved å svare høyt – helst med noen som spør deg.</p><ol class="splist" lang="${SUBJ.qlang}">${t.sp.map(x => `<li>${esc(x)}</li>`).join("")}</ol></div>
+    </details>`;
+  t.sec = sec; themesEl.appendChild(sec);
+});
+
+themesEl.addEventListener("change", e => {
+  if (!e.target.matches(".goal > label input")) return;
+  const id = e.target.dataset.id;
+  if (e.target.checked) state.checked[id] = true; else delete state.checked[id];
+  save(); render();
+});
+
+function render(){
+  let cover = 0, done = 0, all = 0; const dc = [[0,0],[0,0],[0,0],[0,0]];
+  THEMES.forEach(t => {
+    const n = t.mal.length;
+    const k = t.mal.filter((_,i) => state.checked[t.id+"-"+i]).length;
+    done += k; all += n;
+    const p = k/n;
+    cover += p * t.w / WSUM;
+    t.seg.style.setProperty("--p", p);
+    t.seg.classList.toggle("full", p === 1);
+    t.seg.setAttribute("aria-label", `${t.navn}: ${k} av ${n} delmål krysset av`);
+    t.sec.querySelector(".count").textContent = `${k} av ${n}`;
+    t.sec.querySelector(".minibar i").style.width = (p*100)+"%";
+    t.sec.classList.toggle("complete", p === 1);
+    let vis = 0;
+    t.sec.querySelectorAll(".goal").forEach(li => {
+      const on = !!state.checked[li.dataset.id], l = +li.dataset.lv, lh = state.lv && l !== state.lv;
+      li.classList.toggle("lvhide", !!lh);
+      if (!lh && !(state.hide && on)) vis++;
+      dc[l][0]++; if (on) dc[l][1]++;
+      li.classList.toggle("is-done", on);
+      li.querySelector("label input").checked = on;
+      li.querySelector(".badge").hidden = !state.tested[li.dataset.id];
+    });
+    t.sec.classList.toggle("nogoals", vis === 0 && !!state.lv);
+  });
+  document.getElementById("pct").textContent = Math.round(cover*100) + " %";
+  document.getElementById("delstat").innerHTML = [1,2,3].map(l => `<span class="tag l${l}">${LV[l]}: ${dc[l][1]} av ${dc[l][0]}</span>`).join("");
+  document.querySelectorAll(".lvfilter button").forEach(b => b.setAttribute("aria-pressed", String(+b.dataset.lv === (state.lv||0))));
+  document.getElementById("scoretext").textContent =
+    `av pensum har du krysset av at du kan. Du har krysset av ${done} av ${all} delmål.`;
+  const app = document.getElementById("app");
+  app.classList.toggle("hide-done", state.hide);
+  app.classList.toggle("all-done", done === all);
+  document.getElementById("hide").checked = state.hide;
+  document.getElementById("codeout").textContent = makeCode();
+  document.getElementById("printname").textContent = state.name ? "Navn: " + state.name : "";
+}
+
+// ---------- Test deg ----------
+const CURRENT = {};
+function splitId(id){ const k = id.lastIndexOf("-"); return [id.slice(0,k), +id.slice(k+1)]; }
+function openQuiz(li, fresh){
+  const id = li.dataset.id, [tid, idx] = splitId(id), goal = TH[tid].mal[idx], qs = goal[2], lvl = goal[1];
+  if (fresh || !CURRENT[id]) {
+    const prev = state.qi[id], i = prev === undefined ? 0 : (prev + 1) % qs.length;
+    state.qi[id] = i; save();
+    const raw = qs[i];
+    if (raw[0] === "m") { const opts = sh([raw[2]].concat(raw[3])); CURRENT[id] = {type:"mc", i, q:raw[1], opts, correct:opts.indexOf(raw[2]), sol:raw[4]||""}; }
+    else CURRENT[id] = {type:"oral", i, q:raw[1], keys:raw[2]};
+  }
+  const q = CURRENT[id], box = li.querySelector(".quiz"), many = qs.length > 1;
+  const head = `<p class="qdel l${lvl}"><span>${q.type==="mc" ? "Kontrollspørsmål" : "Muntlig øving – svar høyt, som om sensor spør deg"}</span><span class="qn">${many ? `Oppgave ${q.i+1} av ${qs.length}` : ""}</span></p>`;
+  const L = `lang="${SUBJ.qlang}"`;
+  const nxt = many ? `<button type="button" class="btn nxt">Ny oppgave</button>` : "";
+  if (q.type === "mc") {
+    box.innerHTML = `${head}<div class="qtext" ${L}>${esc(q.q)}</div>
+      <div class="opts" ${L}>${q.opts.map((o,i) => `<button type="button" class="opt" data-i="${i}">${esc(o)}</button>`).join("")}</div>
+      <p class="fb" aria-live="polite"></p>
+      <div class="qactions"><button type="button" class="btn rev">Vis løsning</button>${nxt}<button type="button" class="btn cls">Lukk</button></div>
+      <div class="sol" hidden ${L}>${esc(q.sol)}</div>`;
+  } else {
+    box.innerHTML = `${head}<div class="qtext" ${L}>${esc(q.q)}</div>
+      <textarea class="notes" rows="3" aria-label="Stikkord" placeholder="Stikkord (valgfritt). Øv helst på å si svaret høyt – gjerne i 1–2 minutter."></textarea>
+      <div class="qactions"><button type="button" class="btn primary rev">Vis hva et godt svar tar med</button>${nxt}<button type="button" class="btn cls">Lukk</button></div>
+      <div class="sol" hidden><p><b>Et godt svar tar med:</b> Kryss av for det du fikk med.</p>
+        <ul class="keys" ${L}>${q.keys.map(k => `<li><label><input type="checkbox"><span>${esc(k)}</span></label></li>`).join("")}</ul>
+        <button type="button" class="btn primary selfchk">Ferdig – sjekk meg</button></div>
+      <p class="fb" aria-live="polite"></p>`;
+  }
+  box.hidden = false;
+  li.querySelector(".testbtn").setAttribute("aria-expanded","true");
+}
+function feedback(li, ok, msg){
+  const id = li.dataset.id, fb = li.querySelector(".fb");
+  fb.className = "fb " + (ok ? "ok" : "no");
+  if (ok) {
+    state.tested[id] = true; save(); render();
+    const lead = msg || "Riktig!";
+    fb.innerHTML = state.checked[id] ? esc(lead) : `${esc(lead)} Føler du deg trygg på dette? <button type="button" class="btn markdone" style="margin-left:.4rem">Kryss av delmålet</button>`;
+  } else fb.textContent = msg || "Ikke helt. Prøv igjen, eller trykk «Vis løsning».";
+}
+themesEl.addEventListener("click", e => {
+  const tb = e.target.closest(".testbtn");
+  if (tb) { const li = tb.closest(".goal"), box = li.querySelector(".quiz");
+    if (!box.hidden) { box.hidden = true; tb.setAttribute("aria-expanded","false"); } else openQuiz(li, false); return; }
+  const li = e.target.closest(".goal"); if (!li || !e.target.closest(".quiz")) return;
+  const q = CURRENT[li.dataset.id];
+  if (e.target.closest(".opt")) { const b = e.target.closest(".opt"), i = +b.dataset.i;
+    if (i === q.correct) { li.querySelectorAll(".opt").forEach(o => o.disabled = true); b.classList.add("right"); li.querySelector(".sol").hidden = false; feedback(li, true); }
+    else { b.classList.add("wrong"); b.disabled = true; feedback(li, false); }
+  } else if (e.target.closest(".rev")) {
+    li.querySelector(".sol").hidden = false;
+    if (q.type === "mc") li.querySelectorAll(".opt")[q.correct].classList.add("right");
+    else e.target.closest(".rev").hidden = true;
+  } else if (e.target.closest(".selfchk")) {
+    const boxes = li.querySelectorAll("ul.keys input"), n = boxes.length, got = [...boxes].filter(x => x.checked).length, need = Math.ceil(n * 0.6);
+    if (got >= need) feedback(li, true, `Bra! Du fikk med ${got} av ${n} punkter.`);
+    else feedback(li, false, `Du fikk med ${got} av ${n} punkter. Les gjennom det du manglet, og prøv å svare høyt én gang til.`);
+  } else if (e.target.closest(".nxt")) { openQuiz(li, true); li.querySelector(".qtext").scrollIntoView({block:"nearest"});
+  } else if (e.target.closest(".cls")) { li.querySelector(".quiz").hidden = true; li.querySelector(".testbtn").setAttribute("aria-expanded","false"); li.querySelector(".testbtn").focus();
+  } else if (e.target.closest(".markdone")) { state.checked[li.dataset.id] = true; save(); render(); li.querySelector(".fb").textContent = "Krysset av!"; }
+});
+
+// ---------- Lagringskode ----------
+const B32 = "0123456789ABCDEFGHJKMNPQRSTVWXYZ";
+function makeCode(){
+  let n = 0n; ALLIDS.forEach((id,i) => { if (state.checked[id]) n |= 1n << BigInt(i); if (state.tested[id]) n |= 1n << BigInt(i + ALLIDS.length); });
+  let s = ""; const L = Math.ceil(ALLIDS.length*2/5);
+  for (let i = 0; i < L; i++) { s = B32[Number(n & 31n)] + s; n >>= 5n; }
+  let ck = 0; for (const c of s) ck = (ck*7 + B32.indexOf(c)) % 32;
+  s = SUBJ.prefix + s + B32[ck];
+  return s.match(/.{1,4}/g).join("-");
+}
+function readCode(code){
+  let s = code.toUpperCase().replace(/[^0-9A-Z]/g,"").replace(/O/g,"0").replace(/[IL]/g,"1");
+  const L = Math.ceil(ALLIDS.length*2/5);
+  if (s.length !== L + 2 || s[0] !== SUBJ.prefix) return null;
+  const body = s.slice(1, -1); let ck = 0;
+  for (const c of body) { const v = B32.indexOf(c); if (v < 0) return null; ck = (ck*7 + v) % 32; }
+  if (B32[ck] !== s[s.length-1]) return null;
+  let n = 0n; for (const c of body) n = (n << 5n) | BigInt(B32.indexOf(c));
+  const checked = {}, tested = {};
+  ALLIDS.forEach((id,i) => { if ((n >> BigInt(i)) & 1n) checked[id] = true; if ((n >> BigInt(i + ALLIDS.length)) & 1n) tested[id] = true; });
+  return { checked, tested };
+}
+document.getElementById("copy").addEventListener("click", async () => {
+  const code = makeCode(), msg = document.getElementById("copymsg");
+  try { await navigator.clipboard.writeText(code); msg.textContent = "Kopiert!"; }
+  catch (e) { const r = document.createRange(); r.selectNodeContents(document.getElementById("codeout")); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r); msg.textContent = "Koden er markert – kopier den selv."; }
+});
+document.getElementById("load").addEventListener("click", () => {
+  const r = readCode(document.getElementById("codein").value), msg = document.getElementById("loadmsg");
+  if (!r) { msg.textContent = "Koden stemmer ikke. Sjekk at du har skrevet den riktig, og at den er fra dette faget."; return; }
+  const n = Object.keys(r.checked).length;
+  if (Object.keys(state.checked).length && !confirm(`Koden har ${n} avkrysninger. Den erstatter det som er krysset av nå. Vil du fortsette?`)) return;
+  state.checked = r.checked; state.tested = r.tested; save(); render();
+  msg.textContent = `Hentet! ${n} delmål er krysset av.`; document.getElementById("codein").value = "";
+});
+
+const navn = document.getElementById("navn");
+navn.value = state.name || "";
+navn.addEventListener("input", () => { state.name = navn.value; save(); render(); });
+document.getElementById("hide").addEventListener("change", e => { state.hide = e.target.checked; save(); render(); });
+function fitLabels(){ THEMES.forEach(x => x.seg.classList.toggle("narrow", x.seg.offsetWidth < 44)); }
+window.addEventListener("resize", fitLabels);
+document.querySelectorAll(".lvfilter button").forEach(b => b.addEventListener("click", () => { state.lv = +b.dataset.lv; save(); render(); }));
+document.getElementById("print").addEventListener("click", () => window.print());
+document.getElementById("reset").addEventListener("click", () => {
+  if (confirm("Vil du fjerne alle avkrysningene? Dette kan ikke angres.")) { state.checked = {}; state.tested = {}; state.qi = {}; save(); render(); }
+});
+render();
+fitLabels();
+</script>
+</body>
+</html>
